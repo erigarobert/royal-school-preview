@@ -198,7 +198,7 @@ strong { font-weight: 700; }
 
 /* ---------- Quick tasks ---------- */
 .tasks { position: relative; z-index: 5; margin-top: -64px; }
-.tasks-grid { display: grid; grid-template-columns: repeat(6, 1fr); background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-3); overflow: hidden; border: 1px solid var(--line); }
+.tasks-grid { display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-3); overflow: hidden; border: 1px solid var(--line); }
 .task { display: flex; align-items: center; gap: 12px; padding: 20px 16px; text-align: left; border-right: 1px solid var(--line); transition: background-color .25s; min-height: 92px; }
 .task:last-child { border-right: 0; }
 .task:hover { background: var(--paper); }

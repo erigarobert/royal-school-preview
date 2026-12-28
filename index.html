@@ -192,7 +192,6 @@
           <p class="lede reveal" style="--d:.18s">A safe, caring and disciplined school in Dzaipi, Adjumani, where children from host and refugee communities grow in knowledge, character and confidence, from Baby Class to Primary Seven.</p>
           <div class="hero-actions reveal" style="--d:.24s">
             <a href="#admissions" class="btn btn-gold btn-lg">Apply for 2027 <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a href="#contact" class="btn btn-glass btn-lg" data-visit><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> Book a school visit</a>
           </div>
         </div>
       </div>
@@ -212,7 +211,6 @@
         <div class="tasks-grid">
           <a href="#admissions" class="task"><span class="task-ic t-gold"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></span><span><b>Apply for admission</b><small>Online form, 3 short steps</small></span></a>
           <a href="/royal-school-preview/pay.html" class="task"><span class="task-ic t-green"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg></span><span><b>Pay school fees</b><small>Contact the office · online soon</small></span></a>
-          <a href="#contact" class="task" data-visit><span class="task-ic t-sky"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span><b>Book a visit</b><small>See classrooms, meet teachers</small></span></a>
           <a href="/royal-school-preview/status.html" class="task"><span class="task-ic t-navy"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span><b>Track application</b><small>Use your reference number</small></span></a>
           <a href="https://wa.me/256774002272" class="task" data-wa target="_blank" rel="noopener"><span class="task-ic t-wa"><svg class="ic ic-fill" aria-hidden="true"><use href="#i-wa"/></svg></span><span><b>WhatsApp us</b><small>Quick answers from the office</small></span></a>
           <button type="button" class="task" data-open-chat><span class="task-ic t-gold"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span><b>Ask the assistant</b><small>Answers any time, day or night</small></span></button>
@@ -674,7 +672,7 @@
     <section class="section contact" id="contact">
       <div class="wrap contact-grid">
         <div>
-          <p class="kicker reveal">Contact &amp; visits</p>
+          <p class="kicker reveal">Contact</p>
           <h2 class="reveal">We'd love to <em>hear from you</em>.</h2>
           <ul class="contact-list reveal" id="contact-list"></ul>
           <a class="btn btn-line-dark map-btn reveal" id="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dzaipi%2C%20Adjumani%2C%20Uganda" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> Open in Google Maps</a>
@@ -683,17 +681,13 @@
         <form class="contact-form reveal" id="contact-form" novalidate>
           <div class="seg" role="radiogroup" aria-label="Type of message">
             <label><input type="radio" name="kind" value="General enquiry" checked /><span>Enquiry</span></label>
-            <label><input type="radio" name="kind" value="School visit request" /><span>Book a visit</span></label>
             <label><input type="radio" name="kind" value="Partnership or support" /><span>Partner / support</span></label>
           </div>
           <div class="field-row">
             <label class="field"><span>Your name *</span><input name="name" required minlength="2" autocomplete="name" /></label>
             <label class="field"><span>Phone *</span><input name="phone" type="tel" inputmode="tel" required autocomplete="tel" pattern="^[+0-9\s\-]{9,16}$" placeholder="07XX XXX XXX" /></label>
           </div>
-          <div class="field-row">
             <label class="field"><span data-email-label>Email</span><input name="email" type="email" autocomplete="email" /></label>
-            <label class="field visit-only" hidden><span>Preferred visit date</span><input name="date" type="date" /></label>
-          </div>
           <label class="field"><span data-message-label>Message *</span><textarea name="message" rows="4" required minlength="3"></textarea></label>
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" class="btn btn-navy btn-block">Send message</button>

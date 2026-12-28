@@ -442,7 +442,8 @@ api("/site").then(renderSite).catch(() => {
 const contactForm = $("#contact-form");
 function setKind(kind) {
   $(`input[name=kind][value="${kind}"]`, contactForm).checked = true;
-  $(".visit-only", contactForm).hidden = kind !== "School visit request";
+  const visitOnly = $(".visit-only", contactForm); // visit booking is no longer offered on the homepage
+  if (visitOnly) visitOnly.hidden = kind !== "School visit request";
 }
 $$("input[name=kind]", contactForm).forEach((r) => r.addEventListener("change", () => setKind(r.value)));
 document.addEventListener("click", (e) => {

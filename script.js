@@ -231,7 +231,8 @@ addEventListener("keydown", (e) => {
 });
 
 /* ---------- Gallery: albums, filters, load more ---------- */
-let gallery = [], galleryFilter = "All", galleryShown = 12;
+const GALLERY_STEP = matchMedia("(max-width: 600px)").matches ? 6 : 12; // fewer photos at a time on phones
+let gallery = [], galleryFilter = "All", galleryShown = GALLERY_STEP;
 // "All" interleaves albums so the first screen shows a mix of school life.
 function interleave(list) {
   const groups = [];
@@ -266,12 +267,12 @@ function renderGallery() {
   more.textContent = `Show more photos (${view.length - galleryShown})`;
 }
 function setGalleryFilter(a) {
-  galleryFilter = a; galleryShown = 12;
+  galleryFilter = a; galleryShown = GALLERY_STEP;
   $$("#gallery-filters .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.filter === a));
   renderGallery();
 }
 $("#gallery-filters").addEventListener("click", (e) => { const c = e.target.closest("[data-filter]"); if (c) setGalleryFilter(c.dataset.filter); });
-$("#gallery-more").addEventListener("click", () => { galleryShown += 12; renderGallery(); });
+$("#gallery-more").addEventListener("click", () => { galleryShown += GALLERY_STEP; renderGallery(); });
 $("#gallery-grid").addEventListener("click", (e) => {
   const item = e.target.closest(".g-item"); if (!item) return;
   openLightbox(galleryView(), Number(item.dataset.i));
@@ -284,11 +285,12 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- Staff ---------- */
-let staff = [], staffFilter = "All";
+let staff = [], staffFilter = "Leadership"; // opens on School leadership; "Show all" lists everyone
 const SECTION_ORDER = ["Leadership", "Primary section", "Nursery section", "Support staff", "Teaching staff"];
 const initials = (n) => n.replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 function renderStaff() {
   const sections = SECTION_ORDER.filter((s) => staff.some((t) => (t.section || "Teaching staff") === s));
+  if (staffFilter !== "All" && !sections.includes(staffFilter)) staffFilter = "All";
   $("#staff-filters").innerHTML = ["All", ...sections].map((s) =>
     `<button type="button" class="chip" data-staff="${esc(s)}" aria-pressed="${s === staffFilter}">${esc(s)}<small>${s === "All" ? staff.length : staff.filter((t) => (t.section || "Teaching staff") === s).length}</small></button>`).join("");
   // Each section is a centred group of profile cards; leadership comes first in larger navy cards.
@@ -303,9 +305,11 @@ function renderStaff() {
           <span class="person-av" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
           <span class="person-text"><b>${esc(t.name)}</b><span class="person-role">${esc(t.role)}</span>${sec === "Leadership" && t.bio ? `<small>${esc(t.bio)}</small>` : ""}</span>
         </li>`).join("")}</ul>
-    </div>`).join("");
+    </div>`).join("") + (staffFilter !== "All" && staff.length > groups.reduce((n, [, p]) => n + p.length, 0)
+      ? `<p class="staff-more"><button type="button" class="btn btn-line-dark btn-sm" data-staff="All">Show all ${staff.length} staff <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></p>` : "");
 }
 $("#staff-filters").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
+$("#staff-grid").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
 
 /* ---------- Governance ---------- */
 const GOV = {
@@ -382,11 +386,11 @@ $("#faq-more").addEventListener("click", () => {
   if (!faqAll) $("#parents").scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
 });
 
-function renderSite(site) {
-  SITE = site;
-  applyContacts(site.contact);
-
-  $("#news-grid").innerHTML = site.announcements.slice(0, 6).map((n, i) => { // two tidy rows at most
+// News: the three latest items, with a button for the rest (six at most).
+let newsAll = false;
+function renderNews() {
+  const items = SITE.announcements.slice(0, 6);
+  $("#news-grid").innerHTML = items.slice(0, newsAll ? 6 : 3).map((n, i) => {
     const d = n.event_date ? new Date(n.event_date + "T00:00") : null;
     const dateBox = d && !isNaN(d) ? `<div class="news-date"><b>${MONTHS[d.getMonth()]}</b><span>${d.getDate()}</span></div>` : `<div class="news-date"><b>NEWS</b><span>✦</span></div>`;
     const isVisit = n.link_href === "#contact";
@@ -396,10 +400,24 @@ function renderSite(site) {
         ${n.link_href ? `<a class="news-link" href="${esc(n.link_href)}" ${isVisit ? "data-visit" : ""} ${/^https:/.test(n.link_href) ? 'target="_blank" rel="noopener"' : ""}>${esc(n.link_label || "Learn more")} ${icon("i-arrow")}</a>` : ""}
       </article>`;
   }).join("") || `<p class="muted">No announcements right now. Check back soon.</p>`;
+  const more = $("#news-more");
+  more.hidden = items.length <= 3;
+  more.innerHTML = newsAll ? "Show fewer" : `More news (${items.length - 3}) ${icon("i-arrow")}`;
+}
+$("#news-more").addEventListener("click", () => {
+  newsAll = !newsAll; renderNews();
+  if (!newsAll) $("#news").scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+});
+
+function renderSite(site) {
+  SITE = site;
+  applyContacts(site.contact);
+
+  renderNews();
 
   $("#testi-wrap").innerHTML = site.testimonials.length
     ? site.testimonials.map((t) => `<blockquote class="testi"><p>${esc(t.quote)}</p><footer>— ${esc(t.author)}</footer></blockquote>`).join("")
-    : `<div class="testi-invite"><span class="q" aria-hidden="true">“</span><div><h3>Are you a Royal parent?</h3><p>We'd be honoured to share your experience with families considering our school.</p></div><a class="btn btn-navy" href="#contact" data-story>Share your story</a></div>`;
+    : ""; // parents' words appear only when the school adds them
 
   gallery = site.gallery.filter((g) => !g.video); // homepage shows photos only, no video or sound
   renderGalleryFilters(); renderGallery();
@@ -705,21 +723,20 @@ $("#chat-form").addEventListener("submit", (e) => { e.preventDefault(); const i 
 /* ---------- Quick find (Ctrl+K) ---------- */
 const finder = $("#finder"), finderQ = $("#finder-q"), finderList = $("#finder-list");
 const PAGES = [
-  ["About Royal", "History, mission, vision, values and the crest", "#about", "i-sun"],
-  ["Academics", "Nursery, Lower and Upper Primary, the school day", "#academics", "i-book"],
+  ["About Royal", "Our story, mission, vision, values and the crest", "#about", "i-sun"],
+  ["Our journey", "Milestones since 2016", "#journey", "i-flag"],
+  ["Academics", "Nursery, Lower and Upper Primary", "#academics", "i-book"],
   ["Learner life", "Football, scouts, cultural dance, clubs, learning tours", "#life", "i-ball"],
-  ["Gallery", "Photos of graduations, candidates, sports and campus", "#gallery", "i-star"],
-  ["Our journey", "Milestones since 2016 and plans for the future", "#journey", "i-flag"],
-  ["Our people", "Head teachers, teachers and staff", "#people", "i-users"],
+  ["Gallery", "Photos of graduations, candidates, sports and school life", "#gallery", "i-star"],
+  ["Our people", "Board of Directors, head teachers, teachers and staff", "#people", "i-users"],
   ["Board of Directors", "The founding Board that governs the school", "#governance", "i-building"],
   ["Child safety", "Zero tolerance for corporal punishment, care and discipline", "#campus", "i-shield"],
-  ["Admissions", "Apply online in three steps", "#admissions", "i-pencil"],
-  ["Fees & payments", "Mobile Money and card payments, receipts", "#fees", "i-card"],
-  ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
   ["News & events", "The latest from Royal", "#news", "i-calendar"],
+  ["Admissions", "Admissions for 2027 are open: apply online in three steps", "#admissions", "i-pencil"],
+  ["Fees & payments", "How to pay school fees through the school office", "#fees", "i-card"],
+  ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
+  ["Contact", "Phone, WhatsApp, email and location", "#contact", "i-phone"],
   ["Partner with us", "Organisations and well-wishers: contact the school", "#contact", "i-heart"],
-  ["Contact & visits", "Phone, email, location and visit booking", "#contact", "i-phone"],
-  ["Pay school fees", "Online payment coming soon: pay through the school office by WhatsApp or phone", "#fees", "i-card"],
   ["Track an application", "Check status with your reference", "/status", "i-search"],
   ["Staff portal", "Sign in for staff", "/admin", "i-building"],
 ];

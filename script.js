@@ -4,7 +4,17 @@
    managed by staff in the Staff portal (/admin).
    ========================================================= */
 document.documentElement.classList.remove("no-js");
-const $ = (s, el = document) => el.querySelector(s);
+// The site is split into pages (home, /about, /admissions, ...), all sharing this script.
+// A section that is not on this page answers with a detached stand-in, so its code runs harmlessly.
+const $ = (s, el = document) => el.querySelector(s) || (el === document && /^#[\w-]+$/.test(s) ? document.createElement("div") : null);
+const PAGE = document.body.dataset.page || "home";
+const QS = new URLSearchParams(location.search);
+// "#gallery" -> the page that holds it ("/life#gallery"), using the page map the server writes.
+function pageLink(href) {
+  if (!href || href[0] !== "#" || document.getElementById(href.slice(1))) return href;
+  const a = document.querySelector(`#page-map a[data-id="${href.slice(1)}"]`);
+  return a ? a.getAttribute("href") : href;
+}
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -390,18 +400,19 @@ $("#faq-more").addEventListener("click", () => {
 let newsAll = false;
 function renderNews() {
   const items = SITE.announcements.slice(0, 6);
-  $("#news-grid").innerHTML = items.slice(0, newsAll ? 6 : 3).map((n, i) => {
+  const full = newsAll || PAGE === "news";
+  $("#news-grid").innerHTML = items.slice(0, full ? 6 : 3).map((n, i) => {
     const d = n.event_date ? new Date(n.event_date + "T00:00") : null;
     const dateBox = d && !isNaN(d) ? `<div class="news-date"><b>${MONTHS[d.getMonth()]}</b><span>${d.getDate()}</span></div>` : `<div class="news-date"><b>NEWS</b><span>✦</span></div>`;
     const isVisit = n.link_href === "#contact";
     return `<article class="news-card" style="animation-delay:${(i % 3) * 60}ms">
         <div class="news-top">${dateBox}<span class="news-tag">${esc(n.tag)}</span></div>
         <h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>
-        ${n.link_href ? `<a class="news-link" href="${esc(n.link_href)}" ${isVisit ? "data-visit" : ""} ${/^https:/.test(n.link_href) ? 'target="_blank" rel="noopener"' : ""}>${esc(n.link_label || "Learn more")} ${icon("i-arrow")}</a>` : ""}
+        ${n.link_href ? `<a class="news-link" href="${esc(pageLink(n.link_href))}" ${isVisit ? "data-visit" : ""} ${/^https:/.test(n.link_href) ? 'target="_blank" rel="noopener"' : ""}>${esc(n.link_label || "Learn more")} ${icon("i-arrow")}</a>` : ""}
       </article>`;
   }).join("") || `<p class="muted">No announcements right now. Check back soon.</p>`;
   const more = $("#news-more");
-  more.hidden = items.length <= 3;
+  more.hidden = items.length <= 3 || PAGE === "news";
   more.innerHTML = newsAll ? "Show fewer" : `More news (${items.length - 3}) ${icon("i-arrow")}`;
 }
 $("#news-more").addEventListener("click", () => {
@@ -421,6 +432,8 @@ function renderSite(site) {
 
   gallery = site.gallery.filter((g) => !g.video); // homepage shows photos only, no video or sound
   renderGalleryFilters(); renderGallery();
+  const album = QS.get("album");
+  if (album && gallery.some((g) => g.album === album)) setGalleryFilter(album);
   staff = site.teachers;
   $("#staff").hidden = !staff.length;
   renderStaff();
@@ -459,6 +472,7 @@ api("/site").then(renderSite).catch(() => {
 /* ---------- Contact form modes & prefill ---------- */
 const contactForm = $("#contact-form");
 function setKind(kind) {
+  if (!contactForm.elements) return; // no contact form on this page
   $(`input[name=kind][value="${kind}"]`, contactForm).checked = true;
   const visitOnly = $(".visit-only", contactForm); // visit booking is no longer offered on the homepage
   if (visitOnly) visitOnly.hidden = kind !== "School visit request";
@@ -469,8 +483,6 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-partner]")) { setKind("Partnership or support"); if (!contactForm.message.value) contactForm.message.value = "I would like to support Royal Kindergarten & Primary School with: "; }
   if (e.target.closest("[data-fee-request]")) { setKind("General enquiry"); contactForm.message.value = "Please send me the current fee structure, term dates and requirements for class: "; }
   if (e.target.closest("[data-story]")) { setKind("General enquiry"); contactForm.message.value = "I would like to share my experience as a Royal parent: "; }
-  const prog = e.target.closest("[data-program]");
-  if (prog) { const sel = adm.programme; sel.value = prog.dataset.program; syncPrevSchool(); saveDraft(); }
 });
 
 /* ---------- Validation helpers ---------- */
@@ -495,136 +507,146 @@ function busy(btn, on, label) {
 }
 
 /* ---------- Admissions multi-step form (draft saved on this device) ---------- */
-const adm = $("#adm-form");
-const steps = $$(".form-step", adm);
-const DRAFT_KEY = "rks_admission_draft";
-let step = 0;
-function showStep(i) {
-  step = i;
-  steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
-  $("[data-step-now]", adm).textContent = i + 1;
-  $(".form-progress span", adm).style.width = `${((i + 1) / steps.length) * 100}%`;
-  $$(".form-steps-nav li", adm).forEach((li, k) => li.classList.toggle("on", k <= i));
-  $("[data-prev]", adm).hidden = i === 0;
-  $("[data-next]", adm).hidden = i === steps.length - 1;
-  $("[data-submit]", adm).hidden = i !== steps.length - 1;
-  $(".form-error", adm).textContent = "";
-}
-function saveDraft() {
-  const data = {};
-  $$("input:not([type=file]):not([type=checkbox]):not(.hp):not([readonly]), select, textarea", adm).forEach((el) => { if (el.name && el.value) data[el.name] = el.value; });
-  if (Object.keys(data).length) store.set(DRAFT_KEY, data); else store.del(DRAFT_KEY);
-}
-(function restoreDraft() {
-  const d = store.get(DRAFT_KEY);
-  if (!d || typeof d !== "object") return;
-  for (const [k, v] of Object.entries(d)) { const el = adm.elements[k]; if (el && typeof v === "string" && el.type !== "file") el.value = v; }
-})();
-adm.addEventListener("input", saveDraft);
-adm.addEventListener("change", saveDraft);
-// Previous school and last report card: only for Middle Class and above (not Baby Class).
-const prevBox = $("[data-prev-box]", adm);
-// The last six school terms, newest first (Term 1: Feb–Apr, Term 2: May–Aug, Term 3: Sep–Dec).
-(function fillPrevTerms() {
-  const sel = $("[data-prev-terms]", adm), now = new Date();
-  let y = now.getFullYear(), t = now.getMonth() < 4 ? 1 : now.getMonth() < 8 ? 2 : 3;
-  for (let i = 0; i < 6; i++) {
-    sel.insertAdjacentHTML("beforeend", `<option value="Term ${t} ${y}">Term ${t}, ${y}</option>`);
-    if (--t === 0) { t = 3; y--; }
+// Only the Admissions page has the form.
+if (document.getElementById("adm-form")) {
+  const adm = $("#adm-form");
+  const steps = $$(".form-step", adm);
+  const DRAFT_KEY = "rks_admission_draft";
+  let step = 0;
+  function showStep(i) {
+    step = i;
+    steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    $("[data-step-now]", adm).textContent = i + 1;
+    $(".form-progress span", adm).style.width = `${((i + 1) / steps.length) * 100}%`;
+    $$(".form-steps-nav li", adm).forEach((li, k) => li.classList.toggle("on", k <= i));
+    $("[data-prev]", adm).hidden = i === 0;
+    $("[data-next]", adm).hidden = i === steps.length - 1;
+    $("[data-submit]", adm).hidden = i !== steps.length - 1;
+    $(".form-error", adm).textContent = "";
   }
-})();
-const CLASS_ORDER = ["Baby Class", "Middle Class", "Top Class", "P1", "P2", "P3", "P4", "P5", "P6", "P7"];
-function syncPrevSchool() {
-  const cls = adm.programme.value;
-  const need = !!cls && cls !== "Baby Class";
-  prevBox.hidden = !need;
-  $$("input, select", prevBox).forEach((el) => { el.disabled = !need; });
-  // Suggest the class below the one applied for (the parent can change it).
-  const below = CLASS_ORDER[CLASS_ORDER.indexOf(cls) - 1];
-  if (need && below && !adm.prevClass.dataset.touched) adm.prevClass.value = below;
-}
-adm.prevClass.addEventListener("change", () => { adm.prevClass.dataset.touched = "1"; });
-adm.programme.addEventListener("change", syncPrevSchool);
-syncPrevSchool();
-// Age is worked out from the date of birth (years and months, as of today).
-function ageText(dob) {
-  const d = new Date(dob + "T00:00:00"), now = new Date();
-  if (isNaN(d) || d > now) return "";
-  let m = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
-  if (now.getDate() < d.getDate()) m--;
-  const y = Math.floor(m / 12), mo = m % 12;
-  return `${y} year${y === 1 ? "" : "s"}${mo ? `, ${mo} month${mo === 1 ? "" : "s"}` : ""}`;
-}
-function syncAge() { $("[data-age]", adm).value = adm.dob.value ? ageText(adm.dob.value) || "Please check the date" : ""; }
-adm.dob.addEventListener("input", syncAge);
-adm.dob.addEventListener("change", syncAge);
-syncAge();
-adm.dob.max = new Date().toISOString().slice(0, 10);
-function reportCardOk() {
-  const input = $("[data-report]", adm);
-  if (input.disabled) return true;
-  const f = input.files[0];
-  const box = input.closest(".file-field");
-  const msg = !f ? "Please attach your child's last report card." : f.size > 3 * 1024 * 1024 ? "The report card file must be 3 MB or smaller." : "";
-  box.classList.toggle("invalid", !!msg);
-  if (msg) { $(".form-error", adm).textContent = msg; input.addEventListener("change", () => box.classList.remove("invalid"), { once: true }); }
-  return !msg;
-}
-$("[data-next]", adm).addEventListener("click", () => {
-  if (!validate(steps[step])) { $(".form-error", adm).textContent = "Please complete the highlighted fields."; return; }
-  if (step === 0 && !reportCardOk()) return;
-  showStep(step + 1);
-  $("input, select", steps[step])?.focus();
-});
-$("[data-prev]", adm).addEventListener("click", () => showStep(step - 1));
+  function saveDraft() {
+    const data = {};
+    $$("input:not([type=file]):not([type=checkbox]):not(.hp):not([readonly]), select, textarea", adm).forEach((el) => { if (el.name && el.value) data[el.name] = el.value; });
+    if (Object.keys(data).length) store.set(DRAFT_KEY, data); else store.del(DRAFT_KEY);
+  }
+  (function restoreDraft() {
+    const d = store.get(DRAFT_KEY);
+    if (!d || typeof d !== "object") return;
+    for (const [k, v] of Object.entries(d)) { const el = adm.elements[k]; if (el && typeof v === "string" && el.type !== "file") el.value = v; }
+  })();
+  adm.addEventListener("input", saveDraft);
+  adm.addEventListener("change", saveDraft);
+  // Previous school and last report card: only for Middle Class and above (not Baby Class).
+  const prevBox = $("[data-prev-box]", adm);
+  // The last six school terms, newest first (Term 1: Feb–Apr, Term 2: May–Aug, Term 3: Sep–Dec).
+  (function fillPrevTerms() {
+    const sel = $("[data-prev-terms]", adm), now = new Date();
+    let y = now.getFullYear(), t = now.getMonth() < 4 ? 1 : now.getMonth() < 8 ? 2 : 3;
+    for (let i = 0; i < 6; i++) {
+      sel.insertAdjacentHTML("beforeend", `<option value="Term ${t} ${y}">Term ${t}, ${y}</option>`);
+      if (--t === 0) { t = 3; y--; }
+    }
+  })();
+  const CLASS_ORDER = ["Baby Class", "Middle Class", "Top Class", "P1", "P2", "P3", "P4", "P5", "P6", "P7"];
+  function syncPrevSchool() {
+    const cls = adm.programme.value;
+    const need = !!cls && cls !== "Baby Class";
+    prevBox.hidden = !need;
+    $$("input, select", prevBox).forEach((el) => { el.disabled = !need; });
+    // Suggest the class below the one applied for (the parent can change it).
+    const below = CLASS_ORDER[CLASS_ORDER.indexOf(cls) - 1];
+    if (need && below && !adm.prevClass.dataset.touched) adm.prevClass.value = below;
+  }
+  adm.prevClass.addEventListener("change", () => { adm.prevClass.dataset.touched = "1"; });
+  adm.programme.addEventListener("change", syncPrevSchool);
+  syncPrevSchool();
+  // Age is worked out from the date of birth (years and months, as of today).
+  function ageText(dob) {
+    const d = new Date(dob + "T00:00:00"), now = new Date();
+    if (isNaN(d) || d > now) return "";
+    let m = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+    if (now.getDate() < d.getDate()) m--;
+    const y = Math.floor(m / 12), mo = m % 12;
+    return `${y} year${y === 1 ? "" : "s"}${mo ? `, ${mo} month${mo === 1 ? "" : "s"}` : ""}`;
+  }
+  function syncAge() { $("[data-age]", adm).value = adm.dob.value ? ageText(adm.dob.value) || "Please check the date" : ""; }
+  adm.dob.addEventListener("input", syncAge);
+  adm.dob.addEventListener("change", syncAge);
+  syncAge();
+  adm.dob.max = new Date().toISOString().slice(0, 10);
+  function reportCardOk() {
+    const input = $("[data-report]", adm);
+    if (input.disabled) return true;
+    const f = input.files[0];
+    const box = input.closest(".file-field");
+    const msg = !f ? "Please attach your child's last report card." : f.size > 3 * 1024 * 1024 ? "The report card file must be 3 MB or smaller." : "";
+    box.classList.toggle("invalid", !!msg);
+    if (msg) { $(".form-error", adm).textContent = msg; input.addEventListener("change", () => box.classList.remove("invalid"), { once: true }); }
+    return !msg;
+  }
+  $("[data-next]", adm).addEventListener("click", () => {
+    if (!validate(steps[step])) { $(".form-error", adm).textContent = "Please complete the highlighted fields."; return; }
+    if (step === 0 && !reportCardOk()) return;
+    showStep(step + 1);
+    $("input, select", steps[step])?.focus();
+  });
+  $("[data-prev]", adm).addEventListener("click", () => showStep(step - 1));
 
-const readFile = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res({ name: f.name, data: r.result }); r.onerror = rej; r.readAsDataURL(f); });
-adm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const err = $(".form-error", adm);
-  if (!validate(steps[step])) { err.textContent = "Please complete the highlighted fields."; return; }
-  const files = [...$("[data-files]", adm).files];
-  if (files.length > 3) { err.textContent = "Please attach at most 3 files."; return; }
-  if (files.some((f) => f.size > 3 * 1024 * 1024)) { err.textContent = "Each file must be 3 MB or smaller."; return; }
-  const fd = new FormData(adm);
-  const body = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "files" && k !== "reportCard" && k !== "ageShown"));
-  if (!reportCardOk()) { showStep(0); return; }
-  const report = $("[data-report]", adm);
-  body.consent = fd.get("consent") === "on";
-  const btn = $("[data-submit]", adm);
-  busy(btn, true, "Submitting…");
-  try {
-    body.files = await Promise.all(files.map(readFile));
-    if (!report.disabled && report.files[0]) body.reportCard = await readFile(report.files[0]);
-    if (CAMPAIGN_REF) body.ref = CAMPAIGN_REF;
-    const { ref } = await api("/admissions", body);
-    store.del(DRAFT_KEY);
-    steps.forEach((s) => s.classList.remove("is-active"));
-    $$(".form-nav, .form-top, .form-note", adm).forEach((el) => (el.hidden = true));
-    err.textContent = "";
-    const success = $(".form-success", adm);
-    $("[data-ref]", success).textContent = ref;
-    $("[data-track]", success).href = `/status?ref=${encodeURIComponent(ref)}`;
-    success.hidden = false;
-    success.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
-  } catch (ex) {
-    err.textContent = ex.message;
-  } finally {
-    busy(btn, false);
+  const readFile = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res({ name: f.name, data: r.result }); r.onerror = rej; r.readAsDataURL(f); });
+  adm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $(".form-error", adm);
+    if (!validate(steps[step])) { err.textContent = "Please complete the highlighted fields."; return; }
+    const files = [...$("[data-files]", adm).files];
+    if (files.length > 3) { err.textContent = "Please attach at most 3 files."; return; }
+    if (files.some((f) => f.size > 3 * 1024 * 1024)) { err.textContent = "Each file must be 3 MB or smaller."; return; }
+    const fd = new FormData(adm);
+    const body = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "files" && k !== "reportCard" && k !== "ageShown"));
+    if (!reportCardOk()) { showStep(0); return; }
+    const report = $("[data-report]", adm);
+    body.consent = fd.get("consent") === "on";
+    const btn = $("[data-submit]", adm);
+    busy(btn, true, "Submitting…");
+    try {
+      body.files = await Promise.all(files.map(readFile));
+      if (!report.disabled && report.files[0]) body.reportCard = await readFile(report.files[0]);
+      if (CAMPAIGN_REF) body.ref = CAMPAIGN_REF;
+      const { ref } = await api("/admissions", body);
+      store.del(DRAFT_KEY);
+      steps.forEach((s) => s.classList.remove("is-active"));
+      $$(".form-nav, .form-top, .form-note", adm).forEach((el) => (el.hidden = true));
+      err.textContent = "";
+      const success = $(".form-success", adm);
+      $("[data-ref]", success).textContent = ref;
+      $("[data-track]", success).href = `/status?ref=${encodeURIComponent(ref)}`;
+      success.hidden = false;
+      success.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    } catch (ex) {
+      err.textContent = ex.message;
+    } finally {
+      busy(btn, false);
+    }
+  });
+  adm.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-copy]")) {
+      const ref = $("[data-ref]", adm).textContent;
+      try { await navigator.clipboard.writeText(ref); toast("Reference copied."); } catch { toast("Your reference: " + ref); }
+    }
+    if (e.target.closest("[data-reset]")) {
+      adm.reset(); store.del(DRAFT_KEY); delete adm.prevClass.dataset.touched; syncPrevSchool(); syncAge();
+      $(".form-success", adm).hidden = true;
+      $$(".form-nav, .form-top, .form-note", adm).forEach((el) => (el.hidden = false));
+      showStep(0);
+    }
+  });
+  // "Apply for Nursery" and the other class buttons choose the class; links from other pages use ?program=.
+  function chooseClass(cls) {
+    if (![...adm.programme.options].some((o) => o.value === cls)) return;
+    adm.programme.value = cls; syncPrevSchool(); saveDraft();
   }
-});
-adm.addEventListener("click", async (e) => {
-  if (e.target.closest("[data-copy]")) {
-    const ref = $("[data-ref]", adm).textContent;
-    try { await navigator.clipboard.writeText(ref); toast("Reference copied."); } catch { toast("Your reference: " + ref); }
-  }
-  if (e.target.closest("[data-reset]")) {
-    adm.reset(); store.del(DRAFT_KEY); delete adm.prevClass.dataset.touched; syncPrevSchool(); syncAge();
-    $(".form-success", adm).hidden = true;
-    $$(".form-nav, .form-top, .form-note", adm).forEach((el) => (el.hidden = false));
-    showStep(0);
-  }
-});
+  document.addEventListener("click", (e) => { const prog = e.target.closest("[data-program]"); if (prog) chooseClass(prog.dataset.program); });
+  if (QS.get("program")) chooseClass(QS.get("program"));
+}
 
 /* ---------- Contact form ---------- */
 contactForm.addEventListener("submit", async (e) => {
@@ -771,12 +793,14 @@ function runFinder(i) {
   closeFinder();
   if (it.ask) return openChat(it.ask);
   if (it.faq) {
+    if (PAGE !== "parents") { location.href = pageLink("#parents"); return; }
     $("#faq-search").value = it.faq; renderFaqs(it.faq);
     $("#faq-list details")?.setAttribute("open", "");
     return $("#parents").scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
   }
-  if (it.href.startsWith("#")) { $(it.href)?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" }); window.history.replaceState(null, "", it.href); }
-  else location.href = it.href;
+  const to = pageLink(it.href);
+  if (to.startsWith("#")) { document.querySelector(to)?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" }); window.history.replaceState(null, "", to); }
+  else location.href = to;
 }
 $$("[data-find]").forEach((b) => b.addEventListener("click", openFinder));
 finderQ.addEventListener("input", () => { finderSel = 0; renderFinder(); });

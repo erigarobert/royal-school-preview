@@ -1,7 +1,7 @@
 // Test preview helper: serves the saved site data and explains what needs the live server.
 (function () {
   var BASE = "/royal-school-preview";
-  var PAGES = {"/":"/","/pay":"/pay.html","/status":"/status.html","/receipt":"/receipt.html"};
+  var PAGES = {"/":"/","/pay":"/pay.html","/status":"/status.html","/receipt":"/receipt.html","/about":"/about.html","/academics":"/academics.html","/life":"/life.html","/people":"/people.html","/news":"/news.html","/admissions":"/admissions.html","/parents":"/parents.html","/contact":"/contact.html"};
   var NOTE = "This is a test preview of the website. Sending forms, the chat assistant and fee payment work on the live site. For now, please call or WhatsApp the school on +256 774 002272.";
   function fix(u) {
     if (typeof u !== "string" || u.charAt(0) !== "/" || u.indexOf("//") === 0 || u.indexOf(BASE + "/") === 0) return u;

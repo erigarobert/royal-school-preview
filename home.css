@@ -539,12 +539,11 @@ strong { font-weight: 700; }
 .admissions { background: var(--cream); }
 .adm-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
 .adm-intro > p { color: var(--ink-2); font-size: 1.04rem; }
-.adm-steps { list-style: none; padding: 0; margin: 22px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.adm-steps { list-style: none; padding: 0; margin: 22px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .adm-steps li { display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; padding: 12px 8px; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
 .adm-steps b { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--gold); color: var(--navy-deep); font-weight: 800; }
 .adm-steps span { line-height: 1.25; }
 .adm-steps strong { display: block; color: var(--navy); font-size: .86rem; }
-@media (max-width: 420px) { .adm-steps { grid-template-columns: repeat(2, 1fr); } }
 .adm-help { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--navy); color: rgba(255, 255, 255, .88); font-size: .92rem; }
 .adm-help p { margin: 0; }
 .adm-help a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }

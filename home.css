@@ -628,6 +628,9 @@ strong { font-weight: 700; }
 .fc-opt small { display: block; font-size: .88rem; opacity: .9; }
 .fc-wa { background: #128c4a; }
 .fc-call { background: var(--navy); }
+.fees-simple { max-width: 720px; text-align: center; }
+.fees-simple > p { color: var(--ink-2); font-size: 1.04rem; }
+.fees-simple .fee-hours { justify-content: center; margin-bottom: 0; }
 .fee-hours { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink-2); margin-bottom: 20px; }
 .fee-hours .ic { color: var(--green); }
 @media (max-width: 560px) { .fee-contact { grid-template-columns: 1fr; } }
@@ -952,7 +955,7 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
   .fab-chat { display: none; }
   .chat-panel { right: 8px; left: 8px; width: auto; bottom: calc(74px + env(safe-area-inset-bottom)); height: min(560px, calc(100vh - 150px)); }
   .mobile-bar {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
+    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
     background: rgba(255, 255, 255, .97); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     box-shadow: 0 -10px 30px -15px rgba(20, 11, 61, .3);
   }

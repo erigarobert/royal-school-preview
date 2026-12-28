@@ -367,14 +367,14 @@ function applyContacts(c) {
 /* ---------- Render API content ---------- */
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 let FAQS = [];
-// The 8 most useful questions show first; "Show all" or a search reveals the rest.
-const FAQ_FIRST = 8;
+// The 5 most useful questions show first; "Show all" or a search reveals the rest.
+const FAQ_FIRST = 5;
 let faqAll = false;
 function renderFaqs(q = "") {
   const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
   const list = words.length ? FAQS.filter((f) => words.every((w) => (f.question + " " + f.answer).toLowerCase().includes(w))) : FAQS;
   const shown = words.length || faqAll ? list : list.slice(0, FAQ_FIRST);
-  $("#faq-list").innerHTML = shown.map((f, i) => `<details class="acc" ${i === 0 && !words.length ? "open" : ""}><summary>${esc(f.question)}<span aria-hidden="true"></span></summary><p>${esc(f.answer)}</p></details>`).join("");
+  $("#faq-list").innerHTML = shown.map((f, i) => `<details class="acc"><summary>${esc(f.question)}<span aria-hidden="true"></span></summary><p>${esc(f.answer)}</p></details>`).join("");
   $("#faq-empty").hidden = list.length > 0;
   const more = $("#faq-more");
   more.hidden = !!words.length || list.length <= FAQ_FIRST;

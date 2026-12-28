@@ -321,6 +321,24 @@ function renderStaff() {
 $("#staff-filters").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
 $("#staff-grid").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
 
+/* ---------- Honour roll (Academics page): outstanding candidates, grouped by year ---------- */
+let honours = [], honYear = null;
+function renderHonours() {
+  const grid = $("#hon-grid"), yearsEl = $("#hon-years");
+  const years = [...new Set(honours.map((p) => p.year))].sort((a, b) => b - a);
+  $("#hon-empty").hidden = honours.length > 0;
+  if (!years.length) { grid.innerHTML = ""; yearsEl.hidden = true; return; }
+  if (!years.includes(honYear)) honYear = years[0];
+  yearsEl.hidden = years.length < 2;
+  yearsEl.innerHTML = years.map((y) => `<button type="button" class="chip" data-hon-year="${y}" aria-pressed="${y === honYear}">${y}</button>`).join("");
+  grid.innerHTML = honours.filter((p) => p.year === honYear).map((p) => `
+    <li class="hon-card">
+      <span class="hon-photo">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" />` : `<span aria-hidden="true">${esc(initials(p.name))}</span>`}<span class="hon-year">${p.year}</span></span>
+      <span class="hon-text"><b>${esc(p.name)}</b>${p.class ? `<span class="hon-class">${esc(p.class)}</span>` : ""}${p.award ? `<span class="hon-award">${esc(p.award)}</span>` : ""}${p.note ? `<small>${esc(p.note)}</small>` : ""}</span>
+    </li>`).join("");
+}
+$("#hon-years").addEventListener("click", (e) => { const c = e.target.closest("[data-hon-year]"); if (c) { honYear = Number(c.dataset.honYear); renderHonours(); } });
+
 /* ---------- Governance ---------- */
 const GOV = {
   board: {
@@ -437,6 +455,8 @@ function renderSite(site) {
   staff = site.teachers;
   $("#staff").hidden = !staff.length;
   renderStaff();
+  honours = site.honours || [];
+  renderHonours();
 
   if (site.fees.length) {
     const wrap = $("#fee-table");
@@ -750,7 +770,7 @@ const PAGES = [
   ["Academics", "Nursery, Lower and Upper Primary", "#academics", "i-book"],
   ["Learner life", "Football, scouts, cultural dance, clubs, learning tours", "#life", "i-ball"],
   ["Gallery", "Photos of graduations, candidates, sports and school life", "#gallery", "i-star"],
-  ["Our people", "Board of Directors, head teachers, teachers and staff", "#people", "i-users"],
+  ["Our people", "Board of Directors, head teacher, teachers and staff", "#people", "i-users"],
   ["Board of Directors", "The founding Board that governs the school", "#governance", "i-building"],
   ["Child safety", "Zero tolerance for corporal punishment, care and discipline", "#campus", "i-shield"],
   ["News & events", "The latest from Royal", "#news", "i-calendar"],

@@ -399,6 +399,22 @@ strong { font-weight: 700; }
 
 /* ---------- Chips & gallery ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+/* Honour roll */
+.honours { background: var(--cream); }
+.hon-years { justify-content: center; margin: 6px 0 26px; }
+.hon-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 240px)); justify-content: center; gap: 18px; }
+.hon-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: var(--sh-1, 0 6px 18px -12px rgba(20, 11, 61, .25)); transition: transform .25s var(--ease), box-shadow .25s; }
+.hon-card:hover { transform: translateY(-4px); box-shadow: var(--sh-2); }
+.hon-photo { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--navy); color: #fff; font-weight: 800; font-size: 2.2rem; letter-spacing: .02em; }
+.hon-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hon-year { position: absolute; left: 12px; top: 12px; padding: 4px 11px; border-radius: 999px; background: var(--gold); color: var(--navy-deep); font-size: .74rem; font-weight: 800; letter-spacing: .04em; }
+.hon-text { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 20px; text-align: center; }
+.hon-text b { font-size: 1.05rem; color: var(--ink); line-height: 1.3; }
+.hon-class { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green, #15803d); }
+.hon-award { font-weight: 700; color: var(--navy); font-size: .92rem; }
+.hon-text small { color: var(--ink-2); font-size: .86rem; line-height: 1.5; margin-top: 4px; }
+.hon-empty { max-width: 560px; margin: 4px auto 0; padding: 22px 24px; text-align: center; border: 1.5px dashed var(--line-2); border-radius: 18px; background: #fff; color: var(--ink-2); }
+@media (max-width: 560px) { .hon-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .hon-text { padding: 12px 10px 14px; } .hon-text b { font-size: .95rem; } .hon-photo { font-size: 1.6rem; } }
 .chip { padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line-2); font-weight: 700; font-size: .86rem; color: var(--ink-2); background: #fff; transition: all .2s; }
 .chip:hover { border-color: var(--navy); color: var(--navy); }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }

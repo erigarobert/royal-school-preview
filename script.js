@@ -733,7 +733,6 @@ const PAGES = [
   ["Child safety", "Zero tolerance for corporal punishment, care and discipline", "#campus", "i-shield"],
   ["News & events", "The latest from Royal", "#news", "i-calendar"],
   ["Admissions", "Admissions for 2027 are open: apply online in three steps", "#admissions", "i-pencil"],
-  ["Fees & payments", "How to pay school fees through the school office", "#fees", "i-card"],
   ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
   ["Contact", "Phone, WhatsApp, email and location", "#contact", "i-phone"],
   ["Partner with us", "Organisations and well-wishers: contact the school", "#contact", "i-heart"],

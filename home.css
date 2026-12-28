@@ -175,7 +175,12 @@ strong { font-weight: 700; }
 .hero-badge b { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--gold); color: var(--navy-deep); font-size: .82rem; }
 .hero-badge b .ic { width: 1em; height: 1em; }
 .hero-badge:hover b { filter: brightness(1.06); }
-.hb-dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61, 220, 132, .7); animation: hbPulse 2s infinite; }
+.hb-text { display: inline-flex; align-items: center; gap: 10px; }
+@media (max-width: 560px) {
+  .hero-badge { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; width: 100%; padding: 12px 14px; border-radius: 20px; }
+  .hero-badge .hb-text { justify-content: center; }
+}
+.hb-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61, 220, 132, .7); animation: hbPulse 2s infinite; }
 @keyframes hbPulse { 70% { box-shadow: 0 0 0 9px rgba(61, 220, 132, 0); } 100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); } }
 @media (prefers-reduced-motion: reduce) { .hb-dot { animation: none; } }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); font-size: .82rem; font-weight: 600; letter-spacing: .02em; backdrop-filter: blur(6px); }

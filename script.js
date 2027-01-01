@@ -743,7 +743,7 @@ if (donateForm) {
   // "Sponsor a pupil", "Volunteer"… (menu items and the cards beside the form) choose the gift in the form.
   const chooseGift = (g, scroll) => {
     const sel = donateForm.elements.gift;
-    if (![...sel.options].some((o) => o.value === g || o.text === g)) return;
+    if (![...sel.options].some((o) => o.value === g)) return;
     sel.value = g;
     sel.closest(".field")?.classList.remove("invalid");
     $$(".give-way").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gift === g)));
@@ -848,7 +848,8 @@ const PAGES = [
   ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
   ["Donate", "Support Royal: pledge a gift of money, materials or time", "#donate", "i-heart"],
   ["Sponsor a pupil", "Keep a child from a vulnerable family in school", "#donate", "i-cap"],
-  ["Volunteer or partner with us", "Share your skills, or support Royal as an organisation", "#donate", "i-users"],
+  ["Volunteer", "Teach, mentor, coach or share your expertise", "#donate", "i-users"],
+  ["Projects", "Support school projects: classrooms, buildings, football and sports", "#donate", "i-building"],
   ["Contact", "Phone, WhatsApp, email and location", "#contact", "i-phone"],
   ["Partner with us", "Organisations and well-wishers: contact the school", "#contact", "i-heart"],
   ["Track an application", "Check status with your reference", "/status", "i-search"],

@@ -1104,6 +1104,20 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
   .fl-groups > .fl-child + .fl-child { margin-top: calc(var(--gap) * 2); }
   .fl-group.is-wide .fl-people { grid-template-columns: 1fr; }
 }
+/* Staff chart: plain, centred, aligned */
+.fl-board { flex-direction: column; gap: 2px; padding: 16px 28px; text-align: center; }
+.fl-board-text { align-items: center; text-align: center; }
+.fl-board-link { margin: 10px 0 0; }
+.fl-head { min-height: 284px; justify-content: center; }
+.fl-section { justify-content: center; }
+.fl-group { text-align: center; }
+.fl-group-head { justify-content: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.fl-group-title { flex: none; }
+.fl-person { justify-content: center; text-align: center; padding: 9px 12px; }
+.fl-who { align-items: center; }
+.fl-tags { justify-content: center; }
+@media (max-width: 900px) { .fl-head { min-height: 0; } }
+
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }
 .org-branch { position: relative; margin-top: 26px; padding: 22px 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }

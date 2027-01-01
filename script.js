@@ -722,6 +722,26 @@ contactForm.addEventListener("submit", async (e) => {
   finally { busy(btn, false); }
 });
 
+/* ---------- Donation pledge ---------- */
+const donateForm = document.getElementById("donate-form");
+if (donateForm) {
+  const err = $(".form-error", donateForm), done = $(".df-success", donateForm);
+  donateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validate(donateForm) || !donateForm.checkValidity()) { err.textContent = "Please complete all the highlighted fields."; donateForm.reportValidity?.(); return; }
+    err.textContent = "";
+    const btn = $("button[type=submit]", donateForm);
+    busy(btn, true);
+    try {
+      await api("/donations", { ...Object.fromEntries(new FormData(donateForm)), ...(CAMPAIGN_REF ? { ref: CAMPAIGN_REF } : {}) });
+      donateForm.classList.add("is-done"); done.hidden = false;
+      done.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
+    } catch (ex) { err.textContent = ex.message; }
+    finally { busy(btn, false); }
+  });
+  $("[data-donate-again]", donateForm).addEventListener("click", () => { donateForm.reset(); donateForm.classList.remove("is-done"); done.hidden = true; });
+}
+
 /* ---------- Newsletter ---------- */
 $("#newsletter").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -814,6 +834,7 @@ const PAGES = [
   ["News & events", "The latest from Royal", "#news", "i-calendar"],
   ["Admissions", "Admissions for 2027 are open: apply online in three steps", "#admissions", "i-pencil"],
   ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
+  ["Donate", "Support Royal: pledge a gift of money, materials or time", "#donate", "i-heart"],
   ["Contact", "Phone, WhatsApp, email and location", "#contact", "i-phone"],
   ["Partner with us", "Organisations and well-wishers: contact the school", "#contact", "i-heart"],
   ["Track an application", "Check status with your reference", "/status", "i-search"],

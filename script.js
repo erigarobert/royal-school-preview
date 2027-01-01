@@ -310,35 +310,55 @@ const staffSection = (t) => {
   return OLD_SECTIONS[s] || s;
 };
 // Staff flow chart: Board of Directors → head of each section → the staff they lead.
-const flowPerson = (t) => `<li class="fl-person">
-          <span class="fl-av" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
-          <span class="fl-who"><b>${esc(t.name)}</b><span>${esc(t.role)}</span></span></li>`;
-const flowHead = (t, section) => `<div class="fl-node fl-head">
-        <span class="fl-section">${esc(section)}</span>
-        <span class="fl-av fl-av-lg" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
-        <b>${esc(t.name)}</b><span class="fl-role">${esc(t.role)}</span>${t.bio ? `<small>${esc(t.bio)}</small>` : ""}</div>`;
+const BRANCH_LOOK = {
+  "Nursery section": { icon: "i-sprout", groups: { Teachers: "i-book" } },
+  "Primary section": { icon: "i-cap", groups: { "Teaching staff": "i-book", "Non-teaching staff": "i-shield" } },
+};
+const avatar = (t, cls = "") => `<span class="fl-av ${cls}" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>`;
+// "DoS · Tr." → a duty tag and a teacher tag; a plain job ("Guard") → one tag.
+const roleTags = (role) => String(role || "").split(/\s*·\s*/).filter(Boolean)
+  .map((r) => `<span class="fl-tag${/^Tr\.(\s|$)/.test(r) ? " is-tr" : ""}">${esc(r)}</span>`).join("");
+const flowPerson = (t) => `<li class="fl-person">${avatar(t)}<span class="fl-who"><b>${esc(t.name)}</b><span class="fl-tags">${roleTags(t.role)}</span></span></li>`;
+const flowHead = (t, br) => {
+  const about = String(t.bio || "").replace(/\s*Reports to the Board of Directors\.?/i, "").trim();
+  return `<article class="fl-node fl-head">
+          <span class="fl-section"><svg class="ic" aria-hidden="true"><use href="#${BRANCH_LOOK[br.name]?.icon || "i-users"}"/></svg>${esc(br.name)}</span>
+          ${avatar(t, "fl-av-lg")}
+          <b class="fl-name">${esc(t.name)}</b>
+          <span class="fl-title">${esc(t.role)}</span>
+          ${about ? `<p class="fl-about">${esc(about)}</p>` : ""}
+          <span class="fl-reports"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Reports to the Board</span>
+        </article>`;
+};
 function renderStaff() {
   $("#staff-filters").hidden = true; // the flow chart shows every section at once
+  const chair = (GOV.board?.tiers?.[0]?.[1]?.[0] || [])[0];
   const branches = STAFF_BRANCHES.map((br) => ({
     ...br,
     heads: staff.filter((t) => staffSection(t) === br.lead),
     groups: br.groups.map(([g, label]) => [label, staff.filter((t) => staffSection(t) === g)]).filter(([, p]) => p.length),
   })).filter((br) => br.heads.length || br.groups.length);
   $("#staff-grid").innerHTML = `
-    <div class="flow" role="list" aria-label="How the staff are organised">
-      <div class="fl-node fl-board"><span class="fl-section">Governance</span><b>Board of Directors</b><a href="#governance">See the Board</a></div>
-      <ul class="fl-children">${branches.map((br) => `
+    <div class="flow">
+      <div class="fl-node fl-board">
+        <span class="fl-board-ic" aria-hidden="true"><svg class="ic"><use href="#i-building"/></svg></span>
+        <span class="fl-board-text"><span class="fl-kicker">Governance</span><b>Board of Directors</b>${chair ? `<small>Chaired by ${esc(chair)}</small>` : ""}</span>
+        <a class="fl-board-link" href="#governance">Meet the Board</a>
+      </div>
+      <ul class="fl-children fl-branches">${branches.map((br) => `
         <li class="fl-child fl-branch ${br.tone}">
-          ${br.heads.length ? br.heads.map((t) => flowHead(t, br.name)).join("") : `<div class="fl-node fl-head"><span class="fl-section">${esc(br.name)}</span></div>`}
-          <ul class="fl-children">${br.groups.map(([label, people]) => `
+          ${br.heads.map((t) => flowHead(t, br)).join("")}
+          <ul class="fl-children fl-groups${br.groups.length > 1 ? " is-split" : ""}">${br.groups.map(([label, people]) => `
             <li class="fl-child">
-              <div class="fl-node fl-group"><p class="fl-group-title">${esc(label)} <span>${people.length}</span></p>
-                <ul class="fl-people">${people.map(flowPerson).join("")}</ul></div>
+              <section class="fl-node fl-group${people.length > 4 ? " is-wide" : ""}" aria-label="${esc(br.name)}: ${esc(label)}">
+                <header class="fl-group-head"><span class="fl-group-ic" aria-hidden="true"><svg class="ic"><use href="#${BRANCH_LOOK[br.name]?.groups?.[label] || "i-users"}"/></svg></span>
+                  <span class="fl-group-title">${esc(label)}</span><span class="fl-count">${people.length}</span></header>
+                <ul class="fl-people">${people.map(flowPerson).join("")}</ul>
+              </section>
             </li>`).join("")}</ul>
         </li>`).join("")}</ul>
     </div>`;
 }
-
 /* ---------- Honour roll (Academics page): outstanding candidates, grouped by year ---------- */
 let honours = [], honYear = null;
 function renderHonours() {

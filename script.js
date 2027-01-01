@@ -295,31 +295,49 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- Staff ---------- */
-let staff = [], staffFilter = "Leadership"; // opens on School leadership; "Show all" lists everyone
-const SECTION_ORDER = ["Leadership", "Primary section", "Nursery section", "Support staff", "Teaching staff"];
+let staff = [], staffFilter = "All";
 const initials = (n) => n.replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
-function renderStaff() {
-  const sections = SECTION_ORDER.filter((s) => staff.some((t) => (t.section || "Teaching staff") === s));
-  if (staffFilter !== "All" && !sections.includes(staffFilter)) staffFilter = "All";
-  $("#staff-filters").innerHTML = ["All", ...sections].map((s) =>
-    `<button type="button" class="chip" data-staff="${esc(s)}" aria-pressed="${s === staffFilter}">${esc(s)}<small>${s === "All" ? staff.length : staff.filter((t) => (t.section || "Teaching staff") === s).length}</small></button>`).join("");
-  // Each section is a centred group of profile cards; leadership comes first in larger navy cards.
-  const groups = (staffFilter === "All" ? sections : [staffFilter]).map((sec) => [sec, staff.filter((t) => (t.section || "Teaching staff") === sec)]);
-  const tone = { "Leadership": "tier-1", "Primary section": "tier-2", "Nursery section": "tier-nursery", "Support staff": "tier-3" };
-  let n = 0;
-  $("#staff-grid").innerHTML = groups.map(([sec, people]) => `
-    <div class="org-tier ${tone[sec] || "tier-2"}">
-      <p class="org-label"><span>${esc(sec === "Leadership" ? "School leadership" : sec)} · ${people.length}</span></p>
-      <ul class="org-row">${people.map((t) => `
-        <li class="person" style="animation-delay:${(n++ % 12) * 30}ms">
+// Two sections, each led by a head who reports to the Board of Directors.
+const STAFF_BRANCHES = [
+  { name: "Nursery section", lead: "Nursery – Lead Caregiver", tone: "tier-nursery", groups: [["Nursery – Teaching staff", "Teachers"]] },
+  { name: "Primary section", lead: "Primary – Head Teacher", tone: "tier-2", groups: [["Primary – Teaching staff", "Teaching staff"], ["Primary – Non-teaching staff", "Non-teaching staff"]] },
+];
+// Sections saved before the two-section layout.
+const OLD_SECTIONS = { "Nursery section": "Nursery – Teaching staff", "Primary section": "Primary – Teaching staff", "Teaching staff": "Primary – Teaching staff", "Support staff": "Primary – Non-teaching staff" };
+const staffSection = (t) => {
+  const s = t.section || "Primary – Teaching staff";
+  if (s === "Leadership") return /caregiver|nursery/i.test(t.role) ? "Nursery – Lead Caregiver" : "Primary – Head Teacher";
+  return OLD_SECTIONS[s] || s;
+};
+const personCard = (t, lead) => `
+        <li class="person" style="animation-delay:${(personCard.n++ % 12) * 30}ms">
           <span class="person-av" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
-          <span class="person-text"><b>${esc(t.name)}</b><span class="person-role">${esc(t.role)}</span>${sec === "Leadership" && t.bio ? `<small>${esc(t.bio)}</small>` : ""}</span>
-        </li>`).join("")}</ul>
-    </div>`).join("") + (staffFilter !== "All" && staff.length > groups.reduce((n, [, p]) => n + p.length, 0)
-      ? `<p class="staff-more"><button type="button" class="btn btn-line-dark btn-sm" data-staff="All">Show all ${staff.length} staff <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button></p>` : "");
+          <span class="person-text"><b>${esc(t.name)}</b><span class="person-role">${esc(t.role)}</span>${lead && t.bio ? `<small>${esc(t.bio)}</small>` : ""}</span>
+        </li>`;
+personCard.n = 0;
+function renderStaff() {
+  const inBranch = (br) => staff.filter((t) => [br.lead, ...br.groups.map(([g]) => g)].includes(staffSection(t)));
+  const branches = STAFF_BRANCHES.filter((br) => inBranch(br).length);
+  if (staffFilter !== "All" && !branches.some((br) => br.name === staffFilter)) staffFilter = "All";
+  $("#staff-filters").innerHTML = ["All", ...branches.map((br) => br.name)].map((s) =>
+    `<button type="button" class="chip" data-staff="${esc(s)}" aria-pressed="${s === staffFilter}">${esc(s === "All" ? "All staff" : s)}<small>${s === "All" ? staff.length : inBranch(branches.find((br) => br.name === s)).length}</small></button>`).join("");
+  personCard.n = 0;
+  $("#staff-grid").innerHTML = branches.filter((br) => staffFilter === "All" || br.name === staffFilter).map((br) => {
+    const heads = staff.filter((t) => staffSection(t) === br.lead);
+    const groups = br.groups.map(([g, label]) => [label, staff.filter((t) => staffSection(t) === g)]).filter(([, p]) => p.length);
+    return `
+    <div class="org-branch ${br.tone}">
+      <h4 class="branch-title">${esc(br.name)}</h4>
+      ${heads.length ? `<div class="org-tier tier-1 branch-head"><ul class="org-row">${heads.map((t) => personCard(t, true)).join("")}</ul></div>` : ""}
+      <div class="branch-groups${groups.length > 1 ? " two" : ""}">${groups.map(([label, people]) => `
+        <div class="org-tier ${br.tone}">
+          <p class="org-label"><span>${esc(label)} · ${people.length}</span></p>
+          <ul class="org-row">${people.map((t) => personCard(t, false)).join("")}</ul>
+        </div>`).join("")}</div>
+    </div>`;
+  }).join("");
 }
 $("#staff-filters").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
-$("#staff-grid").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
 
 /* ---------- Honour roll (Academics page): outstanding candidates, grouped by year ---------- */
 let honours = [], honYear = null;

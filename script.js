@@ -309,35 +309,35 @@ const staffSection = (t) => {
   if (s === "Leadership") return /caregiver|nursery/i.test(t.role) ? "Nursery – Lead Caregiver" : "Primary – Head Teacher";
   return OLD_SECTIONS[s] || s;
 };
-const personCard = (t, lead) => `
-        <li class="person" style="animation-delay:${(personCard.n++ % 12) * 30}ms">
-          <span class="person-av" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
-          <span class="person-text"><b>${esc(t.name)}</b><span class="person-role">${esc(t.role)}</span>${lead && t.bio ? `<small>${esc(t.bio)}</small>` : ""}</span>
-        </li>`;
-personCard.n = 0;
+// Staff flow chart: Board of Directors → head of each section → the staff they lead.
+const flowPerson = (t) => `<li class="fl-person">
+          <span class="fl-av" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
+          <span class="fl-who"><b>${esc(t.name)}</b><span>${esc(t.role)}</span></span></li>`;
+const flowHead = (t, section) => `<div class="fl-node fl-head">
+        <span class="fl-section">${esc(section)}</span>
+        <span class="fl-av fl-av-lg" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>
+        <b>${esc(t.name)}</b><span class="fl-role">${esc(t.role)}</span>${t.bio ? `<small>${esc(t.bio)}</small>` : ""}</div>`;
 function renderStaff() {
-  const inBranch = (br) => staff.filter((t) => [br.lead, ...br.groups.map(([g]) => g)].includes(staffSection(t)));
-  const branches = STAFF_BRANCHES.filter((br) => inBranch(br).length);
-  if (staffFilter !== "All" && !branches.some((br) => br.name === staffFilter)) staffFilter = "All";
-  $("#staff-filters").innerHTML = ["All", ...branches.map((br) => br.name)].map((s) =>
-    `<button type="button" class="chip" data-staff="${esc(s)}" aria-pressed="${s === staffFilter}">${esc(s === "All" ? "All staff" : s)}<small>${s === "All" ? staff.length : inBranch(branches.find((br) => br.name === s)).length}</small></button>`).join("");
-  personCard.n = 0;
-  $("#staff-grid").innerHTML = branches.filter((br) => staffFilter === "All" || br.name === staffFilter).map((br) => {
-    const heads = staff.filter((t) => staffSection(t) === br.lead);
-    const groups = br.groups.map(([g, label]) => [label, staff.filter((t) => staffSection(t) === g)]).filter(([, p]) => p.length);
-    return `
-    <div class="org-branch ${br.tone}">
-      <h4 class="branch-title">${esc(br.name)}</h4>
-      ${heads.length ? `<div class="org-tier tier-1 branch-head"><ul class="org-row">${heads.map((t) => personCard(t, true)).join("")}</ul></div>` : ""}
-      <div class="branch-groups${groups.length > 1 ? " two" : ""}">${groups.map(([label, people]) => `
-        <div class="org-tier ${br.tone}">
-          <p class="org-label"><span>${esc(label)} · ${people.length}</span></p>
-          <ul class="org-row">${people.map((t) => personCard(t, false)).join("")}</ul>
-        </div>`).join("")}</div>
+  $("#staff-filters").hidden = true; // the flow chart shows every section at once
+  const branches = STAFF_BRANCHES.map((br) => ({
+    ...br,
+    heads: staff.filter((t) => staffSection(t) === br.lead),
+    groups: br.groups.map(([g, label]) => [label, staff.filter((t) => staffSection(t) === g)]).filter(([, p]) => p.length),
+  })).filter((br) => br.heads.length || br.groups.length);
+  $("#staff-grid").innerHTML = `
+    <div class="flow" role="list" aria-label="How the staff are organised">
+      <div class="fl-node fl-board"><span class="fl-section">Governance</span><b>Board of Directors</b><a href="#governance">See the Board</a></div>
+      <ul class="fl-children">${branches.map((br) => `
+        <li class="fl-child fl-branch ${br.tone}">
+          ${br.heads.length ? br.heads.map((t) => flowHead(t, br.name)).join("") : `<div class="fl-node fl-head"><span class="fl-section">${esc(br.name)}</span></div>`}
+          <ul class="fl-children">${br.groups.map(([label, people]) => `
+            <li class="fl-child">
+              <div class="fl-node fl-group"><p class="fl-group-title">${esc(label)} <span>${people.length}</span></p>
+                <ul class="fl-people">${people.map(flowPerson).join("")}</ul></div>
+            </li>`).join("")}</ul>
+        </li>`).join("")}</ul>
     </div>`;
-  }).join("");
 }
-$("#staff-filters").addEventListener("click", (e) => { const c = e.target.closest("[data-staff]"); if (c) { staffFilter = c.dataset.staff; renderStaff(); } });
 
 /* ---------- Honour roll (Academics page): outstanding candidates, grouped by year ---------- */
 let honours = [], honYear = null;

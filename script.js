@@ -740,6 +740,18 @@ if (donateForm) {
     finally { busy(btn, false); }
   });
   $("[data-donate-again]", donateForm).addEventListener("click", () => { donateForm.reset(); donateForm.classList.remove("is-done"); done.hidden = true; });
+  // "Sponsor a pupil", "Volunteer"… (menu items and the cards beside the form) choose the gift in the form.
+  const chooseGift = (g, scroll) => {
+    const sel = donateForm.elements.gift;
+    if (![...sel.options].some((o) => o.value === g || o.text === g)) return;
+    sel.value = g;
+    sel.closest(".field")?.classList.remove("invalid");
+    $$(".give-way").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gift === g)));
+    if (scroll) { donateForm.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" }); setTimeout(() => donateForm.elements.amount.focus({ preventScroll: true }), 400); }
+  };
+  document.addEventListener("click", (e) => { const g = e.target.closest("[data-gift]"); if (g) { if (g.tagName === "A") e.preventDefault(); setNav(false); closeSubs(); chooseGift(g.dataset.gift, true); } });
+  donateForm.elements.gift.addEventListener("change", (e) => chooseGift(e.target.value, false));
+  if (QS.get("gift")) chooseGift(QS.get("gift"), false);
 }
 
 /* ---------- Newsletter ---------- */
@@ -835,6 +847,8 @@ const PAGES = [
   ["Admissions", "Admissions for 2027 are open: apply online in three steps", "#admissions", "i-pencil"],
   ["Parents' corner", "Answers to common questions", "#parents", "i-doc"],
   ["Donate", "Support Royal: pledge a gift of money, materials or time", "#donate", "i-heart"],
+  ["Sponsor a pupil", "Keep a child from a vulnerable family in school", "#donate", "i-cap"],
+  ["Volunteer or partner with us", "Share your skills, or support Royal as an organisation", "#donate", "i-users"],
   ["Contact", "Phone, WhatsApp, email and location", "#contact", "i-phone"],
   ["Partner with us", "Organisations and well-wishers: contact the school", "#contact", "i-heart"],
   ["Track an application", "Check status with your reference", "/status", "i-search"],

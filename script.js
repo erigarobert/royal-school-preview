@@ -319,7 +319,8 @@ const avatar = (t, cls = "") => `<span class="fl-av ${cls}" aria-hidden="true">$
 // "DoS · Tr." → a duty tag and a teacher tag; a plain job ("Guard") → one tag.
 const roleTags = (role) => String(role || "").split(/\s*·\s*/).filter(Boolean)
   .map((r) => `<span class="fl-tag${/^Tr\.(\s|$)/.test(r) ? " is-tr" : ""}">${esc(r)}</span>`).join("");
-const flowPerson = (t) => `<li class="fl-person"><span class="fl-who"><b>${esc(t.name)}</b><span class="fl-tags">${roleTags(t.role)}</span></span></li>`;
+// One slim row per person: name, then the role in plain text ("DoS · Tr.").
+const flowPerson = (t) => `<li class="fl-person"><b class="fl-pname">${esc(t.name)}</b><span class="fl-role">${esc(String(t.role || "").split(/\s*·\s*/).filter(Boolean).join(" · "))}</span></li>`;
 const flowHead = (t, br) => {
   const about = String(t.bio || "").replace(/\s*Reports to the Board of Directors\.?/i, "").trim();
   return `<article class="fl-node fl-head">
@@ -327,7 +328,6 @@ const flowHead = (t, br) => {
           ${avatar(t, "fl-av-lg")}
           <b class="fl-name">${esc(t.name)}</b>
           <span class="fl-title">${esc(t.role)}</span>
-          ${about ? `<p class="fl-about">${esc(about)}</p>` : ""}
           <span class="fl-reports">Reports to the Board</span>
         </article>`;
 };

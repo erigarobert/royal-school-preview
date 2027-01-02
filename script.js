@@ -300,7 +300,7 @@ const initials = (n) => n.replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolea
 // Two sections, each led by a head who reports to the Board of Directors.
 const STAFF_BRANCHES = [
   { name: "Nursery section", lead: "Nursery – Lead Caregiver", tone: "tier-nursery", groups: [["Nursery – Teaching staff", "Teachers"]] },
-  { name: "Primary section", lead: "Primary – Head Teacher", tone: "tier-2", groups: [["Primary – Teaching staff", "Teaching staff"], ["Primary – Non-teaching staff", "Non-teaching staff"]] },
+  { name: "Primary section", lead: "Primary – Head Teacher", tone: "tier-2", groups: [["Primary – Non-teaching staff", "Non-teaching staff"], ["Primary – Teaching staff", "Teaching staff"]] }, // as drawn: non-teaching left, teaching right
 ];
 // Sections saved before the two-section layout.
 const OLD_SECTIONS = { "Nursery section": "Nursery – Teaching staff", "Primary section": "Primary – Teaching staff", "Teaching staff": "Primary – Teaching staff", "Support staff": "Primary – Non-teaching staff" };
@@ -322,10 +322,8 @@ const roleTags = (role) => String(role || "").split(/\s*·\s*/).filter(Boolean)
 // One slim row per person: name, then the role in plain text ("DoS · Tr.").
 const flowPerson = (t) => `<li class="fl-person"><b class="fl-pname">${esc(t.name)}</b><span class="fl-role">${esc(String(t.role || "").split(/\s*·\s*/).filter(Boolean).join(" · "))}</span></li>`;
 const flowHead = (t, br) => {
-  const about = String(t.bio || "").replace(/\s*Reports to the Board of Directors\.?/i, "").trim();
   return `<article class="fl-node fl-head">
           <span class="fl-section">${esc(br.label || br.name)}</span>
-          ${avatar(t, "fl-av-lg")}
           <b class="fl-name">${esc(t.name)}</b>
           <span class="fl-title">${esc(t.role)}</span>
           <span class="fl-reports">Reports to the Board</span>
@@ -349,7 +347,7 @@ function renderStaff() {
         <a class="fl-board-link" href="#governance">Meet the Board</a>
       </div>
       <ul class="fl-children fl-branches">${all.map((br) => `
-        <li class="fl-child fl-branch ${br.tone}">
+        <li class="fl-child fl-branch ${br.tone}${br.groups.length > 1 ? " is-wide" : ""}">
           ${br.heads.map((t) => flowHead(t, br)).join("")}
           <ul class="fl-children fl-groups${br.groups.length > 1 ? " is-split" : ""}">${br.groups.map(([label, people]) => `
             <li class="fl-child">

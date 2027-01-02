@@ -1116,7 +1116,36 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
 .fl-person { justify-content: center; text-align: center; padding: 9px 12px; }
 .fl-who { align-items: center; }
 .fl-tags { justify-content: center; }
-@media (max-width: 900px) { .fl-head { min-height: 0; } }
+
+/* Four branches under the Board: equal columns, each branch's groups stacked */
+.flow { max-width: 1240px; margin-inline: auto; }
+.flow > .fl-branches > .fl-branch { flex: 1 1 0 !important; padding: 0 7px; }
+.fl-head { width: 100%; min-height: 300px; padding: 18px 14px 16px; }
+.flow > .fl-branches > .fl-branch > .fl-head { justify-content: flex-start; }
+.fl-head .fl-reports { margin-top: auto; }
+.fl-head .fl-about { margin-bottom: 12px; }
+.fl-section { max-width: 100%; white-space: normal; line-height: 1.35; text-align: center; }
+.fl-branch .fl-groups { flex-direction: column; align-items: stretch; }
+.fl-branch .fl-groups > .fl-child { max-width: none !important; padding: 0; }
+.fl-branch .fl-groups > .fl-child::after { display: none; }
+.fl-branch .fl-groups > .fl-child + .fl-child { margin-top: calc(var(--gap) * 2); }
+.fl-branch .fl-groups > .fl-child + .fl-child::before { top: calc(var(--gap) * -2); height: calc(var(--gap) * 2); }
+.fl-group { padding: 12px 10px 10px; }
+.fl-group-title { font-size: .7rem; letter-spacing: .12em; }
+.fl-person { padding: 8px 8px; }
+.tier-pta .fl-head { background: linear-gradient(160deg, #0f5a39 0%, #1b7a4f 100%); box-shadow: 0 26px 46px -28px rgba(15, 90, 57, .95); }
+.tier-pta .fl-group { border-top-color: #1b7a4f; }
+.tier-smc .fl-head { background: linear-gradient(160deg, #6a1934 0%, #8f2a4c 100%); box-shadow: 0 26px 46px -28px rgba(106, 25, 52, .95); }
+.tier-smc .fl-group { border-top-color: #8f2a4c; }
+@media (max-width: 1100px) {
+  .flow .fl-branches { flex-direction: column; align-items: center; padding-top: var(--gap); }
+  .flow .fl-branches::before { display: none; }
+  .fl-branches > .fl-child::after { display: none; }
+  .fl-branches > .fl-child + .fl-child { margin-top: 30px; padding-top: 30px; border-top: 2px dashed var(--line); }
+  .fl-branches > .fl-child + .fl-child::before { display: none; }
+  .flow > .fl-branches > .fl-branch { width: 100%; max-width: 560px; padding: 0; }
+  .fl-head { min-height: 0; }
+}
 
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }

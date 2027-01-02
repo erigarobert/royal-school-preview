@@ -1246,6 +1246,19 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
 .flow .fl-role { color: #5b5290; }
 .flow .fl-person, .flow .fl-person:hover { border-bottom-color: #f1eee6; }
 
+/* Phones: readable text sizes in the staff chart */
+@media (max-width: 620px) {
+  .flow .fl-head { padding: 10px 12px; }
+  .flow .fl-head .fl-section { font-size: .62rem; }
+  .flow .fl-head .fl-name { font-size: .98rem; }
+  .flow .fl-head .fl-title { font-size: .76rem; white-space: normal; }
+  .flow .fl-group-title { font-size: .68rem; }
+  .flow .fl-person, .flow .fl-person:hover { padding: 6px 0; }
+  .flow .fl-pname { font-size: .88rem; }
+  .flow .fl-role { font-size: .74rem; }
+  .flow .fl-board-text b { font-size: 1.05rem; }
+}
+
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }
 .org-branch { position: relative; margin-top: 26px; padding: 22px 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }

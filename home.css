@@ -1207,6 +1207,16 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
   .flow .fl-head { max-width: none; }
 }
 
+/* Narrow, centred member boxes (same width as the head cards) */
+.flow .fl-head { max-width: 200px; }
+.flow .fl-group { width: 100%; max-width: 200px; margin-inline: auto; padding: 6px 8px 2px; text-align: center; border-radius: 12px; }
+.flow .fl-group-head { justify-content: center; padding: 2px 0 6px; }
+.flow .fl-group-title { font-size: .6rem; }
+.flow .fl-person, .flow .fl-person:hover { padding: 4px 0; text-align: center; }
+.flow .fl-pname { font-size: .76rem; }
+.flow .fl-role { font-size: .64rem; }
+@media (max-width: 620px) { .flow .fl-head, .flow .fl-group { max-width: 320px; } }
+
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }
 .org-branch { position: relative; margin-top: 26px; padding: 22px 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }

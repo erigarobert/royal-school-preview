@@ -352,7 +352,7 @@ function renderStaff() {
           <ul class="fl-children fl-groups${br.groups.length > 1 ? " is-split" : ""}">${br.groups.map(([label, people]) => `
             <li class="fl-child">
               <section class="fl-node fl-group${people.length > 4 ? " is-wide" : ""}" aria-label="${esc(br.name)}: ${esc(label)}">
-                <header class="fl-group-head"><span class="fl-group-title">${esc(label)}</span><span class="fl-count">${people.length}</span></header>
+                <header class="fl-group-head"><span class="fl-group-title">${esc(label)}</span></header>
                 <ul class="fl-people">${people.map(flowPerson).join("")}</ul>
               </section>
             </li>`).join("")}</ul>

@@ -1239,6 +1239,13 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
 .flow .fl-person, .flow .fl-person:hover { border-bottom-color: #f4ead0; }
 .flow .fl-role { color: #7a6420; }
 
+/* Yellow title band on every member box (Committee members, Teachers, …) */
+.flow .fl-group, .flow .tier-pta .fl-group, .flow .tier-smc .fl-group, .flow .tier-nursery .fl-group, .flow .tier-2 .fl-group { border: 1px solid #ecdfa8; border-top: 0; background: #fff; }
+.flow .fl-group-head { background: #ffd21f; border-bottom: 0; }
+.flow .fl-group-title { color: #241a5e; font-weight: 800; }
+.flow .fl-role { color: #5b5290; }
+.flow .fl-person, .flow .fl-person:hover { border-bottom-color: #f1eee6; }
+
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }
 .org-branch { position: relative; margin-top: 26px; padding: 22px 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }

@@ -330,7 +330,6 @@ const flowHead = (t, br) => {
 };
 function renderStaff() {
   $("#staff-filters").hidden = true; // the flow chart shows every section at once
-  const chair = (GOV.board?.tiers?.[0]?.[1]?.[0] || [])[0];
   const branches = STAFF_BRANCHES.map((br) => ({
     ...br,
     heads: staff.filter((t) => staffSection(t) === br.lead),
@@ -342,7 +341,7 @@ function renderStaff() {
   $("#staff-grid").innerHTML = `
     <div class="flow">
       <div class="fl-node fl-board">
-        <span class="fl-board-text"><span class="fl-kicker">Governance</span><b>Board of Directors</b>${chair ? `<small>Chaired by ${esc(chair)}</small>` : ""}</span>
+        <span class="fl-board-text"><span class="fl-kicker">Governance</span><b>Board of Directors</b></span>
         <a class="fl-board-link" href="#governance">Meet the Board</a>
       </div>
       <ul class="fl-children fl-branches">${all.map((br) => `

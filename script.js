@@ -312,7 +312,7 @@ const staffSection = (t) => {
 // Staff flow chart: Board of Directors → four branches (PTA, SMC, Nursery, Primary) → their members.
 // Committees report to the Board; their chairperson heads the branch.
 const COMMITTEES = [
-  { name: "PTA Committee", label: "PTA", tone: "tier-pta", about: "Parents and teachers working together for the learners.", members: [["Drapikpwe Kamilo", "Chairperson"], ["Abio Hellen", "Vice Chairperson"], ["Eimani Jilda", "Treasurer"], ["Minzira Kevin", "Secretary"], ["Anyikodru Hilda", "Teachers' Representative"], ["Mazakpwe Hellen", "Member"], ["Eriga Bosco", "Member"], ["Wale Jacob", "Member"]] },
+  { name: "PTA Committee", label: "PTA", tone: "tier-pta", about: "Parents and teachers working together for the learners.", members: [["Drapikpwe Kamilo", "Chairperson"], ["Abio Hellen", "Vice Chairperson"], ["Eimani Jilda", "Treasurer"], ["Minzira Kevin", "Secretary"], ["Ayikodru Hilda", "Teachers' Representative"], ["Mazakpwe Hellen", "Member"], ["Eriga Bosco", "Member"], ["Wale Jacob", "Member"]] },
   { name: "School Management Committee", label: "SMC", tone: "tier-smc", about: "Oversees the running of the school for the community.", members: [["Obumai Simon", "Chairperson"], ["Murra Kanta", "Vice Chairperson"], ["Kandaruku Saviour", "Secretary"], ["Idrifua Kasim", "Member"], ["Mukosa Robert", "Member"]] },
 ];
 const avatar = (t, cls = "") => `<span class="fl-av ${cls}" aria-hidden="true">${t.photo ? `<img src="${esc(t.photo)}" alt="" loading="lazy" />` : esc(initials(t.name))}</span>`;

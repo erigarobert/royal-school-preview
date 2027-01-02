@@ -1217,6 +1217,21 @@ kbd { font-family: var(--f-sans); font-size: .72rem; padding: 3px 7px; border-ra
 .flow .fl-role { font-size: .64rem; }
 @media (max-width: 620px) { .flow .fl-head, .flow .fl-group { max-width: 320px; } }
 
+/* Smallest boxes: head cards and member boxes 180px wide */
+.flow .fl-head, .flow .fl-group { max-width: 196px; }
+.flow .fl-head { padding: 8px 8px 7px; }
+.flow .fl-head .fl-section { font-size: .56rem; padding: 2px 8px; }
+.flow .fl-head .fl-name { margin-top: 5px; font-size: .82rem; }
+.flow .fl-head .fl-title { min-height: 0; margin-top: 1px; font-size: .62rem; white-space: nowrap; }
+.flow .fl-group { padding: 5px 7px 1px; }
+.flow .fl-person, .flow .fl-person:hover { padding: 3px 0; }
+.flow .fl-pname { font-size: .72rem; }
+.flow .fl-role { font-size: .6rem; }
+.flow .fl-board { padding: 8px 16px; }
+.flow .fl-board-text b { font-size: 1rem; }
+.flow .fl-board-link { margin-top: 6px; padding: 4px 10px; font-size: .68rem; }
+@media (max-width: 620px) { .flow .fl-head, .flow .fl-group { max-width: 300px; } }
+
 /* Staff: one branch per section, its head on top, the staff below */
 .staff-key { display: block; margin-top: 8px; font-size: .8rem; color: var(--muted); }
 .org-branch { position: relative; margin-top: 26px; padding: 22px 18px 24px; border: 1px solid var(--line); border-radius: 22px; background: #fff; }

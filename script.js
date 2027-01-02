@@ -326,7 +326,6 @@ const flowHead = (t, br) => {
           <span class="fl-section">${esc(br.label || br.name)}</span>
           <b class="fl-name">${esc(t.name)}</b>
           <span class="fl-title">${esc(t.role)}</span>
-          <span class="fl-reports">Reports to the Board</span>
         </article>`;
 };
 function renderStaff() {
